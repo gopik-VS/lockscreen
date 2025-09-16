@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Lock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            transition: background 0.8s ease;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .lock-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .lock-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+        }
+        
+        .lock-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: #f8fafc;
+        }
+        
+        h1 {
+            font-weight: 600;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        p {
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+        }
+        
+        .code-input {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .digit {
+            width: 60px;
+            height: 70px;
+            font-size: 2.2rem;
+            text-align: center;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.5);
+            color: #f8fafc;
+            transition: all 0.3s;
+        }
+        
+        .digit:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        
+        .hint {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+        }
+        
+        .status {
+            height: 20px;
+            margin: 1rem 0;
+            color: #ef4444;
+            font-weight: 500;
+        }
+        
+        .unlocked-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, #0f172a, #1e293b, #334155);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s;
+            z-index: 10;
+        }
+        
+        .unlocked-message.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .loop-text {
+            font-size: 4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ec4899, #8b5cf6, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: pulse 3s infinite;
+            margin-bottom: 2rem;
+        }
+        
+        .subtext {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            max-width: 600px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        .pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        
+        .pattern-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid #6366f1;
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .digit {
+                width: 50px;
+                height: 60px;
+                font-size: 1.8rem;
+            }
+            
+            .loop-text {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="pattern" id="pattern"></div>
+    
+    <div class="container">
+        <div class="lock-screen" id="lockScreen">
+            <div class="lock-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/>
+                </svg>
+            </div>
+            
+            <div>
+                <h1>Enter Access Code</h1>
+                <p>Please enter the 3-digit code to continue</p>
+            </div>
+            
+            <div class="code-input">
+                <input type="text" class="digit" maxlength="1" id="digit1" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" class="digit" maxlength="1" id="digit2" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" class="digit" maxlength="1" id="digit3" inputmode="numeric" pattern="[0-9]*">
+            </div>
+            
+           
+            
+            <div class="status" id="status"></div>
+        </div>
+    </div>
+    
+    <div class="unlocked-message" id="unlockedMessage">
+        <h1 class="loop-text">It's a Loop</h1>
+        <p class="subtext"> This is the last clue .. open the way , the treasure is waiting for you !!! </p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const digit1 = document.getElementById('digit1');
+            const digit2 = document.getElementById('digit2');
+            const digit3 = document.getElementById('digit3');
+            const status = document.getElementById('status');
+            const lockScreen = document.getElementById('lockScreen');
+            const unlockedMessage = document.getElementById('unlockedMessage');
+            const pattern = document.getElementById('pattern');
+            
+            // Create pattern elements
+            for (let i = 0; i < 15; i++) {
+                const circle = document.createElement('div');
+                circle.classList.add('pattern-circle');
+                
+                const size = 40 + Math.random() * 200;
+                circle.style.width = `${size}px`;
+                circle.style.height = `${size}px`;
+                
+                circle.style.top = `${Math.random() * 100}%`;
+                circle.style.left = `${Math.random() * 100}%`;
+                
+                circle.style.animationDuration = `${15 + Math.random() * 20}s`;
+                circle.style.animationDelay = `-${Math.random() * 20}s`;
+                
+                pattern.appendChild(circle);
+            }
+            
+            // Focus on first digit initially
+            digit1.focus();
+            
+            // Handle input navigation
+            digit1.addEventListener('input', function() {
+                if (this.value.length === 1) {
+                    digit2.focus();
+                }
+            });
+            
+            digit2.addEventListener('input', function() {
+                if (this.value.length === 1) {
+                    digit3.focus();
+                } else if (this.value.length === 0) {
+                    digit1.focus();
+                }
+            });
+            
+            digit3.addEventListener('input', function() {
+                if (this.value.length === 0) {
+                    digit2.focus();
+                } else {
+                    checkCode();
+                }
+            });
+            
+            // Allow backspace navigation
+            digit2.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value.length === 0) {
+                    digit1.focus();
+                }
+            });
+            
+            digit3.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value.length === 0) {
+                    digit2.focus();
+                }
+            });
+            
+            // Check if the entered code is correct
+            function checkCode() {
+                const code = digit1.value + digit2.value + digit3.value;
+                
+                if (code === '571') {
+                    status.textContent = '';
+                    
+                    // Success animation
+                    lockScreen.style.opacity = '0';
+                    lockScreen.style.transition = 'opacity 0.5s';
+                    
+                    setTimeout(() => {
+                        unlockedMessage.classList.add('visible');
+                        document.body.style.background = 'linear-gradient(-45deg, #0f172a, #1e293b, #334155)';
+                    }, 500);
+                } else {
+                    status.textContent = 'Incorrect code. Please try again.';
+                    
+                    // Shake animation for wrong code
+                    digit1.parentElement.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        digit1.parentElement.style.animation = '';
+                    }, 500);
+                    
+                    // Clear inputs
+                    digit1.value = '';
+                    digit2.value = '';
+                    digit3.value = '';
+                    digit1.focus();
+                }
+            }
+            
+            // Add CSS for shake animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    20%, 60% { transform: translateX(-8px); }
+                    40%, 80% { transform: translateX(8px); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
+
